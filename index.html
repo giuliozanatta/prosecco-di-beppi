@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Prosecco di Beppi</title>
+<meta name="claude:search" content="Registro di cantina per l'imbottigliamento del vino, con fase lunare del giorno e calendario delle finestre di luna crescente e calante. Si annotano data, litri e bottiglie di ogni lotto e l'app calcola quando il vino sarà frizzante e quando stapparlo. Stile elegante verde bottiglia e oro, con icona di un flûte di prosecco.">
 <meta name="theme-color" content="#14301f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -129,6 +130,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--oro);border-colo
 .grab{width:40px;height:5px;border-radius:9px;background:#d5ccb3;margin:0 auto 10px}
 .sheet h2{margin-top:6px}
 .preview{margin-top:12px}
+.dlg{position:fixed;inset:0;z-index:60;background:rgba(10,25,16,.5);display:flex;align-items:center;justify-content:center;padding:24px}
+.dlg div{background:var(--crema);border-radius:18px;padding:20px;max-width:340px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.dlg p{margin:0 0 8px;line-height:1.45}
+.dlg .row{gap:8px}.dlg .btn{margin-top:10px}
 </style>
 </head>
 <body>
@@ -214,6 +219,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--oro);border-colo
     <div class="card">
       <p class="small muted" style="margin-top:0">I dati restano solo su questo iPhone. Esporta ogni tanto un backup.</p>
       <button class="btn" id="exportBtn">Esporta backup</button>
+      <button class="btn ghost" id="copyBtn">Copia backup negli appunti</button>
       <button class="btn ghost" id="importBtn">Importa backup</button>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </div>
@@ -381,7 +387,7 @@ const num = (n,dec=0) => Number(n).toLocaleString("it-IT",{maximumFractionDigits
 const KEY = "beppi.lotti.v1";
 let lotti = [];
 try { lotti = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ lotti = []; }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(lotti)); } catch(e){ alert("Impossibile salvare i dati su questo dispositivo."); } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(lotti)); } catch(e){ console.warn("Salvataggio non riuscito", e); } };
 
 function calcLotto(l){
   const t = TIPI[l.tipo] || TIPI.prosecco;
@@ -526,9 +532,21 @@ $("form").addEventListener("submit", e=>{
   if (editing) lotti[lotti.findIndex(x=>x.id===editing.id)] = rec; else lotti.push(rec);
   save(); closeSheet(); renderCantina(); show("cantina");
 });
-$("delBtn").onclick = ()=>{ if(editing && confirm("Eliminare questo lotto? Non si può annullare.")){ lotti = lotti.filter(x=>x.id!==editing.id); save(); closeSheet(); renderCantina(); } };
+$("delBtn").onclick = async ()=>{ if(editing && await ask("Eliminare questo lotto? Non si può annullare.","Elimina")){ lotti = lotti.filter(x=>x.id!==editing.id); save(); closeSheet(); renderCantina(); } };
 $("cancelBtn").onclick = closeSheet; $("sheetBg").onclick = closeSheet;
 $("fab").onclick = ()=>openSheet();
+
+/* ================= Dialoghi ================= */
+function dialog(msg, okText, cancelText){
+  return new Promise(res=>{
+    const d=document.createElement("div"); d.className="dlg";
+    d.innerHTML=`<div><p>${esc(msg)}</p><div class="row">${cancelText?`<button class="btn ghost" data-r="0">${esc(cancelText)}</button>`:""}<button class="btn ${okText==="Elimina"?"danger":"gold"}" data-r="1">${esc(okText)}</button></div></div>`;
+    d.addEventListener("click",e=>{const b=e.target.closest("[data-r]"); if(b){d.remove(); res(b.dataset.r==="1");}});
+    document.body.appendChild(d);
+  });
+}
+const ask = (m, ok="OK") => dialog(m, ok, "Annulla");
+const info = m => dialog(m, "OK");
 
 /* ================= Backup ================= */
 $("exportBtn").onclick = async ()=>{
@@ -541,18 +559,22 @@ $("exportBtn").onclick = async ()=>{
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
 };
+$("copyBtn").onclick = async ()=>{
+  try { await navigator.clipboard.writeText(JSON.stringify({app:"prosecco-di-beppi",v:1,lotti},null,2)); info("Backup copiato. Incollalo in Note o mandalo via messaggio per conservarlo."); }
+  catch(e){ info("Non riesco a copiare negli appunti su questo dispositivo."); }
+};
 $("importBtn").onclick = ()=>$("importFile").click();
 $("importFile").onchange = e=>{
   const f = e.target.files[0]; if(!f) return;
   const r = new FileReader();
-  r.onload = ()=>{
+  r.onload = async ()=>{
     try{
       const data = JSON.parse(r.result); const arr = Array.isArray(data) ? data : data.lotti;
       if(!Array.isArray(arr)) throw 0;
-      if(!confirm(`Importare ${arr.length} lotti? Quelli con lo stesso ID verranno sostituiti.`)) return;
+      if(!await ask(`Importare ${arr.length} lotti? Quelli con lo stesso ID verranno sostituiti.`,"Importa")) return;
       const map = new Map(lotti.map(l=>[l.id,l])); arr.forEach(l=>l && l.id && l.data && map.set(l.id,l));
-      lotti = [...map.values()]; save(); renderCantina(); alert("Backup importato.");
-    }catch(err){ alert("File non valido."); }
+      lotti = [...map.values()]; save(); renderCantina(); info("Backup importato.");
+    }catch(err){ info("File non valido."); }
   };
   r.readAsText(f); e.target.value="";
 };
