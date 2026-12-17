@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#2f5a3e"/>
+      <stop offset="0.6" stop-color="#1b3a28"/>
+      <stop offset="1" stop-color="#0e2117"/>
+    </radialGradient>
+    <linearGradient id="wine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbe9a6"/>
+      <stop offset="1" stop-color="#e0b54a"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6dc8a"/>
+      <stop offset="1" stop-color="#c9973a"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- moon -->
+  <circle cx="380" cy="120" r="46" fill="#f4e6b8" opacity="0.95"/>
+  <circle cx="400" cy="108" r="42" fill="#1f4130"/>
+  <!-- stars -->
+  <circle cx="120" cy="96" r="4" fill="#f4e6b8" opacity="0.8"/>
+  <circle cx="170" cy="150" r="2.5" fill="#f4e6b8" opacity="0.6"/>
+  <circle cx="88" cy="190" r="2.5" fill="#f4e6b8" opacity="0.6"/>
+  <!-- flute -->
+  <path d="M206 120 L306 120 C306 230 290 300 256 318 C222 300 206 230 206 120 Z" fill="url(#wine)"/>
+  <path d="M206 120 L306 120 C306 140 305 150 304 160 L208 160 C207 150 206 140 206 120 Z" fill="#fff7dc" opacity="0.85"/>
+  <path d="M206 120 L306 120 C306 230 290 300 256 318 C222 300 206 230 206 120 Z" fill="url(#glass)" stroke="#fff6d8" stroke-width="5" stroke-opacity="0.9"/>
+  <!-- bubbles -->
+  <circle cx="240" cy="270" r="6" fill="#fffbe8" opacity="0.9"/>
+  <circle cx="262" cy="240" r="5" fill="#fffbe8" opacity="0.85"/>
+  <circle cx="248" cy="210" r="7" fill="#fffbe8" opacity="0.8"/>
+  <circle cx="274" cy="190" r="4" fill="#fffbe8" opacity="0.85"/>
+  <circle cx="236" cy="180" r="4" fill="#fffbe8" opacity="0.8"/>
+  <!-- stem & foot -->
+  <rect x="250" y="316" width="12" height="86" rx="4" fill="#fff6d8" opacity="0.9"/>
+  <ellipse cx="256" cy="406" rx="62" ry="13" fill="#fff6d8" opacity="0.9"/>
+  <!-- label -->
+  <text x="256" y="470" text-anchor="middle" font-family="Georgia, 'DejaVu Serif', serif" font-size="44" font-style="italic" fill="url(#gold)" letter-spacing="2">Beppi</text>
+</svg>
